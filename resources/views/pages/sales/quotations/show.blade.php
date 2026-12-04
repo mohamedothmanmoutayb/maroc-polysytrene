@@ -26,7 +26,7 @@
                                         </a>
                                     </li>
                                     <li class="breadcrumb-item" aria-current="page">
-                                        <span class="badge fw-medium fs-2 bg-success text-success">
+                                        <span class="badge fw-medium fs-2 bg-success text-white">
                                             Détails
                                         </span>
                                     </li>
@@ -239,7 +239,7 @@
                                                 <h6 class="mb-0">Observation</h6>
                                             </div>
                                             <div class="card-body">
-                                                {{ $quotation->observation }}
+                                                {!! $quotation->observation_html !!}
                                             </div>
                                         </div>
                                     </div>

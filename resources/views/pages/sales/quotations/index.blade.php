@@ -21,7 +21,7 @@
                                     <span class="text-muted">Ventes</span>
                                 </li>
                                 <li class="breadcrumb-item" aria-current="page">
-                                    <span class="badge fw-medium fs-2 bg-primary text-primary">
+                                    <span class="badge fw-medium fs-2 bg-primary text-white">
                                         Devis
                                     </span>
                                 </li>

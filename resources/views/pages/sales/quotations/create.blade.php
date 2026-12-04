@@ -26,7 +26,7 @@
                                         </a>
                                     </li>
                                     <li class="breadcrumb-item" aria-current="page">
-                                        <span class="badge fw-medium fs-2 bg-primary text-primary">
+                                        <span class="badge fw-medium fs-2 bg-primary text-white">
                                             Nouveau
                                         </span>
                                     </li>
@@ -193,7 +193,7 @@
                                         <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Notes internes..."></textarea>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-12 mt-3">
                                     <div class="form-group">
                                         <label for="observation" class="form-label">Observation</label>
                                         <textarea class="form-control" id="observation" name="observation" rows="3" placeholder="Observation affichée sur le devis..."></textarea>
@@ -223,6 +223,8 @@
 @push('stylesheets')
     <link rel="stylesheet" href="{{ asset('assets/vendor/cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css') }}">
 @endpush
+
+@include('pages.sales.quotations.partials.observation-editor')
 
 @push('scripts')
     <script src="{{ asset('assets/vendor/cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js') }}"></script>
@@ -791,6 +793,7 @@
                     '<i class="fas fa-spinner fa-spin me-1"></i> Enregistrement...');
 
                 // Prepare form data
+                window.tinymce && tinymce.triggerSave();
                 const formData = new FormData(this);
 
                 $.ajax({

@@ -195,6 +195,38 @@
             flex-shrink: 0;
         }
 
+        /* Observation: rich text, printed below its label */
+        .observation>strong {
+            font-size: 12px;
+        }
+
+        .observation-content {
+            margin-top: 8px;
+            padding-left: 20px;
+            font-size: 13px;
+        }
+
+        .observation-content p {
+            margin: 0 0 4px;
+        }
+
+        .observation-content ul,
+        .observation-content ol {
+            margin: 0 0 4px;
+            padding-left: 18px;
+        }
+
+        .observation-content table {
+            border-collapse: collapse;
+            max-width: 100%;
+        }
+
+        .observation-content td,
+        .observation-content th {
+            border: 1px solid #000;
+            padding: 3px 5px;
+        }
+
         .signature-section {
             margin-top: 10px;
             text-align: center;
@@ -356,8 +388,9 @@
 
         <!-- Observation -->
         @if ($quotation->observation)
-            <div class="terms-conditions">
-                <strong>Observation :</strong> {{ $quotation->observation }}
+            <div class="terms-conditions observation">
+                <strong>Observation :</strong>
+                <div class="observation-content">{!! $quotation->observation_html !!}</div>
             </div>
         @endif
 

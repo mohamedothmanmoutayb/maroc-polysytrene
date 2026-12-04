@@ -3,6 +3,7 @@
 
 namespace App\Models;
 
+use App\Support\RichText;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -40,6 +41,16 @@ class Quotation extends Model
         'created_at' => 'datetime',
     ];
 
+    public function setObservationAttribute($value)
+    {
+        $this->attributes['observation'] = RichText::sanitize($value);
+    }
+
+    public function getObservationHtmlAttribute()
+    {
+        return RichText::render($this->observation);
+    }
+
     public function client()
     {
         return $this->belongsTo(Client::class, 'client_id');
@@ -56,26 +67,19 @@ class Quotation extends Model
     }
 
     /**
-     * Generate quote number with format 001/YYYY (starts from 001 each year)
+     * Generate quote number with format 001/YYYY (starts from 001 each year).
+     * The next number follows the highest one among the existing quotations, so
+     * deleted quotations and manually typed numbers in another format are ignored.
      */
     public static function generateQuoteNumber()
     {
         $year = date('Y');
 
-        // Get the last quote number for the current year
-        $lastQuote = self::whereYear('created_at', $year)
-            ->orderBy('quote_id', 'desc')
-            ->first();
+        $highest = self::where('quote_number', 'like', '%/' . $year)
+            ->pluck('quote_number')
+            ->map(fn ($number) => preg_match('/^(\d+)\/' . $year . '$/', $number, $match) ? (int) $match[1] : 0)
+            ->max() ?? 0;
 
-        if ($lastQuote && str_contains($lastQuote->quote_number, '/')) {
-            // Extract the sequence number from the last quote
-            $lastNumber = intval(explode('/', $lastQuote->quote_number)[0]);
-            $newNumber = str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
-        } else {
-            // Start from 001 for new year
-            $newNumber = '001';
-        }
-
-        return $newNumber . '/' . $year;
+        return str_pad($highest + 1, 3, '0', STR_PAD_LEFT) . '/' . $year;
     }
 }

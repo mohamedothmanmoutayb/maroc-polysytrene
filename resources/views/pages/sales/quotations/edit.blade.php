@@ -26,7 +26,7 @@
                                         </a>
                                     </li>
                                     <li class="breadcrumb-item" aria-current="page">
-                                        <span class="badge fw-medium fs-2 bg-warning text-warning">
+                                        <span class="badge fw-medium fs-2 bg-warning text-white">
                                             Modification
                                         </span>
                                     </li>
@@ -216,11 +216,11 @@
                                             placeholder="Conditions générales de vente...">{{ $quotation->terms_conditions }}</textarea>
                                     </div>
                                 </div>
-                                <div class="col-md-6 mt-3">
+                                <div class="col-12 mt-3">
                                     <div class="form-group">
                                         <label for="observation" class="form-label">Observation</label>
                                         <textarea class="form-control" id="observation" name="observation" rows="3"
-                                            placeholder="Observation affichée sur le devis...">{{ $quotation->observation }}</textarea>
+                                            placeholder="Observation affichée sur le devis...">{{ $quotation->observation_html }}</textarea>
                                     </div>
                                 </div>
                             </div>
@@ -247,6 +247,8 @@
 @push('stylesheets')
     <link rel="stylesheet" href="{{ asset('assets/vendor/cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css') }}">
 @endpush
+
+@include('pages.sales.quotations.partials.observation-editor')
 
 @push('scripts')
     <script src="{{ asset('assets/vendor/cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js') }}"></script>
@@ -704,6 +706,7 @@
                     '<i class="fas fa-spinner fa-spin me-1"></i> Mise à jour...');
 
                 // Prepare form data
+                window.tinymce && tinymce.triggerSave();
                 const formData = new FormData(this);
                 formData.append('_method', 'PUT');
 
