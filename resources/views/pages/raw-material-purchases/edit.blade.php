@@ -305,13 +305,13 @@
                                     <input type="number" class="form-control form-control-sm quantity"
                                            name="items[${rowCount}][quantity]"
                                            value="${item.quantity || ''}"
-                                           placeholder="Quantité" min="0.01" step="0.01">
+                                           placeholder="Quantité" min="0.01" step="any">
                                 </div>
                                 <div class="col-6">
                                     <input type="number" class="form-control form-control-sm unit-price"
                                            name="items[${rowCount}][unit_price]"
                                            value="${item.unit_price || ''}"
-                                           placeholder="Prix Unitaire (DH)" min="0" step="0.01">
+                                           placeholder="Prix Unitaire (DH)" min="0" step="any">
                                 </div>
                             </div>
                             <input type="text" class="form-control form-control-sm description-input d-none mt-1"
@@ -323,7 +323,7 @@
                             <input type="number" class="form-control form-control-sm item-total-input"
                                    name="items[${rowCount}][total_price]"
                                    value="${item.total_price || ''}"
-                                   min="0.01" step="0.01" required>
+                                   min="0.01" step="any" required>
                         </td>
                         <td class="text-center">
                             <button type="button" class="btn btn-sm btn-danger remove-item">

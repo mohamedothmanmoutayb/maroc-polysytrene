@@ -247,7 +247,7 @@
                                                             class="form-control quantity-input received-quantity"
                                                             name="items[{{ $index }}][received_quantity]"
                                                             id="received_quantity_{{ $index }}"
-                                                            value="{{ $orderedQty }}" min="0" step="0.01"
+                                                            value="{{ $orderedQty }}" min="0" step="any"
                                                             data-max="{{ $orderedQty }}"
                                                             data-current-stock="{{ $currentStock }}"
                                                             data-unit-price="{{ $unitPrice }}"

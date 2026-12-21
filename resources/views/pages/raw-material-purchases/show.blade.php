@@ -645,7 +645,7 @@
                                                     <input type="number" class="form-control form-control-sm"
                                                         name="items[{{ $index }}][received_quantity]"
                                                         value="{{ $item->received_quantity }}" min="0"
-                                                        max="{{ $item->quantity }}" step="0.01" required>
+                                                        max="{{ $item->quantity }}" step="any" required>
                                                 </td>
                                                 <td>{{ $item->rawMaterial->unit_of_measure }}</td>
                                             </tr>
