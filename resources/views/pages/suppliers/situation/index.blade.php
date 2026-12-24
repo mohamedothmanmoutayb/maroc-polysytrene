@@ -391,37 +391,7 @@
                             </div>
                         </div>
 
-                        {{-- Check selection (shown when check selected) --}}
-                        <div id="dist_check_section" class="border rounded p-3 bg-light mb-3" style="display:none;">
-                            <h6 class="mb-2"><i class="fas fa-money-check me-1"></i>Sélection du Chèque</h6>
-                            <div id="dist_check_selected_info" class="alert alert-success py-2 mb-2"
-                                style="display:none;">
-                                <i class="fas fa-check-circle me-1"></i>Chèque sélectionné: <strong
-                                    id="dist_check_selected_label"></strong>
-                                <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                    id="dist_check_clear_btn">Changer</button>
-                            </div>
-                            <div id="dist_check_picker">
-                                <div class="table-responsive">
-                                    <table class="table table-sm table-bordered mb-0" id="dist_checks_table">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>N° Chèque</th>
-                                                <th>Banque</th>
-                                                <th>Montant</th>
-                                                <th>Disponible</th>
-                                                <th></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="dist_checks_body">
-                                            <tr>
-                                                <td colspan="5" class="text-center text-muted">Chargement...</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+                        @include('pages.suppliers.partials.dist-cheque-picker')
 
                         {{-- Traite section (shown when traite selected) --}}
                         <div id="dist_traite_section" class="border rounded p-3 bg-light mb-3" style="display:none;">
@@ -1831,54 +1801,6 @@
                 if (method === 'traite') {
                     loadTraitesList('#dist_traites_body', '#dist_traite_existing_tab');
                 }
-            });
-
-            function loadDistributeChecks() {
-                $('#dist_checks_body').html('<tr><td colspan="5" class="text-center">Chargement...</td></tr>');
-                $.ajax({
-                    url: "{{ route('raw-material-purchases.available-checks') }}",
-                    type: 'GET',
-                    success: function(res) {
-                        var tbody = $('#dist_checks_body');
-                        tbody.empty();
-                        if (!res.success || !res.data.length) {
-                            tbody.html(
-                                '<tr><td colspan="5" class="text-center text-muted">Aucun chèque disponible</td></tr>'
-                                );
-                            return;
-                        }
-                        res.data.forEach(function(c) {
-                            tbody.append('<tr>' +
-                                '<td>' + (c.check_number || 'N/A') + '</td>' +
-                                '<td>' + (c.bank_name || 'N/A') + '</td>' +
-                                '<td>' + parseFloat(c.amount).toFixed(2) + ' DH</td>' +
-                                '<td>' + parseFloat(c.available_amount).toFixed(2) +
-                                ' DH</td>' +
-                                '<td><button type="button" class="btn btn-sm btn-primary dist-select-check" ' +
-                                'data-id="' + c.check_id + '" data-label="' + c
-                                .check_number + ' (' + parseFloat(c.available_amount)
-                                .toFixed(2) + ' DH)">Utiliser</button></td>' +
-                                '</tr>');
-                        });
-                    },
-                    error: function() {
-                        $('#dist_checks_body').html(
-                            '<tr><td colspan="5" class="text-center text-danger">Erreur</td></tr>');
-                    }
-                });
-            }
-
-            $(document).on('click', '.dist-select-check', function() {
-                $('#dist_check_id').val($(this).data('id'));
-                $('#dist_check_selected_label').text($(this).data('label'));
-                $('#dist_check_selected_info').show();
-                $('#dist_check_picker').hide();
-            });
-
-            $('#dist_check_clear_btn').click(function() {
-                $('#dist_check_id').val('');
-                $('#dist_check_selected_info').hide();
-                $('#dist_check_picker').show();
             });
 
             $(document).on('click', '.dist-select-traite', function() {

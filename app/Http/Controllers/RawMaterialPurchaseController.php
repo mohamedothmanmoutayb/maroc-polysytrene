@@ -1741,6 +1741,8 @@ class RawMaterialPurchaseController extends Controller
                 return [
                     'check_id'        => $check->check_id,
                     'check_number'    => $check->check_number,
+                    'check_type'      => $check->check_type,
+                    'image_url'       => $check->check_image ? asset('storage/' . $check->check_image) : null,
                     'bank_name'       => $check->bank_name,
                     'amount'          => $check->amount,
                     'available_amount' => $check->available_amount,
