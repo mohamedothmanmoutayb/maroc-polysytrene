@@ -17,6 +17,8 @@ class Invoice extends Model
     protected $fillable = [
         'invoice_number',
         'client_id',
+        'client_name',
+        'client_ice',
         'invoice_date',
         'total_amount',
         'discount',
@@ -26,6 +28,12 @@ class Invoice extends Model
         'terms_conditions',
         'created_by',
     ];
+
+    /** Display name: from linked client, or from manual client_name. */
+    public function getDisplayClientNameAttribute(): string
+    {
+        return $this->client?->display_name ?? $this->client_name ?? '—';
+    }
 
     protected $casts = [
         'invoice_date' => 'date',

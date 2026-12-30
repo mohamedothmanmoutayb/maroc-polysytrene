@@ -219,6 +219,7 @@
                                     <th class="text-center">Méthode</th>
                                     <th class="text-end">Montant</th>
                                     <th class="text-center">Date</th>
+                                    <th class="text-center">Dates Chèque/Traite</th>
                                     <th class="text-center">Actions</th>
                                 </tr>
                             </thead>
@@ -711,6 +712,20 @@
                             ' data-ref="' + ref + '">' +
                             '<i class="fas fa-trash"></i></button>';
 
+                        // Build dates cell for cheque/traite
+                        var datesCell = '';
+                        if ((p.payment_method === 'check' || p.payment_method === 'traite') &&
+                            (p.instrument_issue_date || p.instrument_due_date || p.instrument_clearing_date || p.instrument_bounced_at)) {
+                            var dateLines = [];
+                            if (p.instrument_issue_date) dateLines.push('<small class="text-muted">Émission:</small> ' + p.instrument_issue_date);
+                            if (p.instrument_due_date) dateLines.push('<small class="text-muted">Échéance:</small> ' + p.instrument_due_date);
+                            if (p.instrument_clearing_date) dateLines.push('<small class="text-success">Encaissé:</small> ' + p.instrument_clearing_date);
+                            if (p.instrument_bounced_at) dateLines.push('<small class="text-danger">Impayé:</small> ' + p.instrument_bounced_at);
+                            datesCell = '<span class="small">' + dateLines.join('<br>') + '</span>';
+                        } else {
+                            datesCell = '<span class="text-muted">—</span>';
+                        }
+
                         var row = '<tr>' +
                             '<td class="text-center">' + (idx + 1) + '</td>' +
                             '<td><a href="{{ url("purchases") }}/' + p.payment_id + '">' + escHtml(ref) + '</a></td>' +
@@ -718,6 +733,7 @@
                             '<td class="text-center"><span class="badge bg-' + methodColor + '">' + methodLabel + '</span></td>' +
                             '<td class="text-end"><strong class="text-success">' + displayAmount.toFixed(2) + ' DH</strong></td>' +
                             '<td class="text-center">' + escHtml(date) + '</td>' +
+                            '<td class="text-center">' + datesCell + '</td>' +
                             '<td class="text-center">' + editBtn + ' ' + delBtn + '</td>' +
                             '</tr>';
                         $('#modal-payments-body').append(row);

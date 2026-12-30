@@ -75,17 +75,43 @@
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="client_id" class="form-label">Client *</label>
-                                        <select class="form-control select2" id="client_id" name="client_id" required>
-                                            <option value="">Sélectionner un client</option>
-                                            @foreach ($clients as $client)
-                                                <option value="{{ $client->client_id }}"
-                                                    data-client-type="{{ $client->client_type }}">
-                                                    {{ $client->display_name }} ({{ $client->phone }}) -
-                                                    {{ $client->client_type_label }}
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <label class="form-label mb-0 me-3">Client *</label>
+                                            <div class="form-check form-check-inline mb-0">
+                                                <input class="form-check-input client-mode" type="radio"
+                                                    name="client_mode" id="clientModeSelect" value="select" checked>
+                                                <label class="form-check-label" for="clientModeSelect">Sélectionner un
+                                                    client</label>
+                                            </div>
+                                            <div class="form-check form-check-inline mb-0">
+                                                <input class="form-check-input client-mode" type="radio"
+                                                    name="client_mode" id="clientModeManual" value="manual">
+                                                <label class="form-check-label" for="clientModeManual">Saisir
+                                                    manuellement</label>
+                                            </div>
+                                        </div>
+                                        <div id="clientSelectWrapper">
+                                            <select class="form-control select2" id="client_id" name="client_id">
+                                                <option value="">Sélectionner un client</option>
+                                                @foreach ($clients as $client)
+                                                    <option value="{{ $client->client_id }}"
+                                                        data-client-type="{{ $client->client_type }}"
+                                                        data-ice="{{ $client->ice ?? '' }}">
+                                                        {{ $client->display_name }} ({{ $client->phone }}) -
+                                                        {{ $client->client_type_label }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div id="clientManualWrapper" style="display:none;">
+                                            <input type="text" class="form-control" id="client_name" name="client_name"
+                                                placeholder="Nom du client">
+                                        </div>
+                                        <div class="mt-2">
+                                            <label for="client_ice" class="form-label">ICE</label>
+                                            <input type="text" class="form-control" id="client_ice" name="client_ice"
+                                                placeholder="ICE du client">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -344,6 +370,26 @@
             background-color: #f8f9fa !important;
             opacity: 0.7;
         }
+
+        /* Remove number input arrows */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            margin: 0 !important;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield !important;
+            appearance: textfield !important;
+        }
+
+        /* Make quantity input wider */
+        .item-quantity {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+        .item-price {
+            min-width: 110px !important;
+        }
     </style>
 @endpush    
 
@@ -357,6 +403,38 @@
                 language: "fr",
                 placeholder: "Sélectionner...",
                 allowClear: true
+            });
+
+            // Toggle between selecting an existing client and typing a name manually
+            $('.client-mode').change(function() {
+                toggleClientMode();
+            });
+
+            function toggleClientMode() {
+                if ($('input[name="client_mode"]:checked').val() === 'manual') {
+                    $('#clientSelectWrapper').hide();
+                    $('#clientManualWrapper').show();
+                    $('#client_id').val(null).trigger('change');
+                    $('#salesSelectionSection').hide();
+                    // Reload products for existing rows in manual mode
+                    $('#items-body tr').each(function() {
+                        let rowId = $(this).attr('id');
+                        if (rowId) {
+                            let type = $(`#${rowId} .item-type`).val() || 'finale';
+                            loadProductsForType(type, rowId);
+                        }
+                    });
+                } else {
+                    $('#clientSelectWrapper').show();
+                    $('#clientManualWrapper').hide();
+                    $('#client_name').val('');
+                }
+            }
+
+            // Auto-fill ICE when client is selected
+            $('#client_id').on('change', function() {
+                var selected = $(this).find(':selected');
+                $('#client_ice').val(selected.data('ice') || '');
             });
 
             let itemCounter = 0;
@@ -872,9 +950,10 @@
                     updateInvoiceTotal();
                 });
 
-                // Load initial products if client is selected
+                // Load initial products if client is selected or in manual mode
                 let clientId = $('#client_id').val();
-                if (clientId) {
+                let isManualMode = $('input[name="client_mode"]:checked').val() === 'manual';
+                if (clientId || isManualMode) {
                     loadProductsForType('finale', rowId);
                 } else {
                     $(`#${rowId} .item-select`).empty().append(
@@ -911,8 +990,9 @@
             function loadProductsForType(type, rowId, existingItem = null) {
                 let select = $(`#${rowId} .item-select`);
                 let clientId = $('#client_id').val();
+                let isManualMode = $('input[name="client_mode"]:checked').val() === 'manual';
 
-                if (!clientId) {
+                if (!clientId && !isManualMode) {
                     showToast('warning', 'Veuillez d\'abord sélectionner un client');
                     select.empty().append('<option value="">Sélectionner d\'abord un client</option>');
                     return;

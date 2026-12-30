@@ -1771,11 +1771,71 @@ class RawMaterialPurchaseController extends Controller
                     'amount'        => (float) $traite->amount,
                     'issue_date'    => $traite->issue_date ? $traite->issue_date->format('Y-m-d') : null,
                     'due_date'      => $traite->due_date ? $traite->due_date->format('Y-m-d') : null,
+                    'document_url'  => $traite->document_path ? asset('storage/' . $traite->document_path) : null,
                 ];
             })
             ->values();
 
         return response()->json(['success' => true, 'data' => $traites]);
+    }
+
+    public function storeTraite(Request $request)
+    {
+        $request->validate([
+            'traite_number' => 'nullable|string|max:50',
+            'bank_name' => 'nullable|string|max:100',
+            'amount' => 'required|numeric|min:0.01',
+            'issue_date' => 'required|date',
+            'due_date' => 'required|date',
+            'drawee' => 'nullable|string|max:255',
+            'traite_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $filePath = null;
+            $originalFilename = null;
+            if ($request->hasFile('traite_document')) {
+                $file = $request->file('traite_document');
+                $originalFilename = $file->getClientOriginalName();
+                $filePath = $file->store('traites/' . date('Y/m'), 'public');
+            }
+
+            // Auto-generate traite number if not provided
+            $traiteNumber = $request->traite_number;
+            if (empty($traiteNumber)) {
+                $traiteNumber = 'TR-FOUR-' . date('Ymd') . '-' . str_pad(Traite::count() + 1, 4, '0', STR_PAD_LEFT);
+            }
+
+            $traite = Traite::create([
+                'traite_number' => $traiteNumber,
+                'bank_name' => $request->bank_name,
+                'amount' => $request->amount,
+                'issue_date' => $request->issue_date,
+                'due_date' => $request->due_date,
+                'drawee' => $request->drawee,
+                'document_path' => $filePath,
+                'original_filename' => $originalFilename,
+                'status' => 'pending',
+                'created_by' => auth()->id(),
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Traite ajoutée avec succès',
+                'traite_id' => $traite->traite_id,
+                'traite_number' => $traite->traite_number,
+                'amount' => $traite->amount,
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function storeCheck(Request $request)

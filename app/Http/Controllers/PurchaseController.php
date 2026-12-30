@@ -755,7 +755,7 @@ class PurchaseController extends Controller
             $dateTo   = $request->filled('date_to')   ? $request->date_to   : null;
             $paymentMethod = $request->filled('payment_method') ? $request->payment_method : null;
 
-            $query = SalesOrderPayment::with('order')
+            $query = SalesOrderPayment::with(['order', 'check', 'traite'])
                 ->whereNotIn('payment_method', ['advance', 'avoir'])
                 ->where(function ($q) use ($clientId) {
                     $q->where('client_id', $clientId)
@@ -767,6 +767,9 @@ class PurchaseController extends Controller
             if ($paymentMethod) $query->where('payment_method', $paymentMethod);
 
             $payments = $query->orderBy('payment_date', 'desc')->get()->map(function ($p) {
+                // Get instrument dates for cheque/traite
+                $instrumentDates = $this->getInstrumentDates($p);
+
                 return [
                     'payment_id' => $p->payment_id,
                     'order_id' => $p->order_id,
@@ -779,6 +782,11 @@ class PurchaseController extends Controller
                     'payment_date' => $p->payment_date ? $p->payment_date->format('d/m/Y') : null,
                     'payment_date_formatted' => $p->payment_date ? $p->payment_date->format('Y-m-d') : null,
                     'notes' => $p->notes,
+                    // Instrument dates for cheque/traite
+                    'instrument_issue_date' => $instrumentDates['issue_date'],
+                    'instrument_due_date' => $instrumentDates['due_date'],
+                    'instrument_clearing_date' => $instrumentDates['clearing_date'],
+                    'instrument_bounced_at' => $instrumentDates['bounced_at'],
                 ];
             });
 
@@ -996,5 +1004,42 @@ class PurchaseController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Erreur: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Extract instrument dates (cheque/traite) for client payments.
+     */
+    private function getInstrumentDates($payment): array
+    {
+        $blank = [
+            'issue_date'    => null,
+            'due_date'      => null,
+            'clearing_date' => null,
+            'bounced_at'    => null,
+        ];
+
+        $fmt = fn($d) => $d ? (is_string($d) ? \Carbon\Carbon::parse($d)->format('d/m/Y') : $d->format('d/m/Y')) : null;
+
+        if ($payment->payment_method === 'check' && $payment->check) {
+            $check = $payment->check;
+            return [
+                'issue_date'    => $fmt($check->issue_date),
+                'due_date'      => $fmt($check->deposit_date),  // deposit_date = échéance for client checks
+                'clearing_date' => $check->status === 'cleared' ? $fmt($check->clearing_date) : null,
+                'bounced_at'    => $check->status === 'bounced' ? $fmt($check->updated_at) : null,
+            ];
+        }
+
+        if ($payment->payment_method === 'traite' && $payment->traite) {
+            $traite = $payment->traite;
+            return [
+                'issue_date'    => $fmt($traite->issue_date),
+                'due_date'      => $fmt($traite->due_date),
+                'clearing_date' => $traite->status === 'paid' ? $fmt($traite->payment_date) : null,
+                'bounced_at'    => $traite->status === 'bounced' ? $fmt($traite->updated_at) : null,
+            ];
+        }
+
+        return $blank;
     }
 }

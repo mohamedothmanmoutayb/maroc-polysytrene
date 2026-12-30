@@ -204,6 +204,9 @@ class SupplierSituationController extends Controller
                 $instrument = $doc->instrument;
                 $isRejected = $doc->is_rejected;
 
+                // Extra date info for cheque/traite
+                $instrumentDates = $this->instrumentDates($doc->payment_method, $instrument);
+
                 return [
                     'document_id'      => $doc->document_id,
                     'document_number'  => $doc->document_number,
@@ -230,6 +233,11 @@ class SupplierSituationController extends Controller
                     // A chèque / traite already flagged impayé elsewhere still carries a
                     // standing payment here, so the reversal stays available.
                     'can_reject'              => (bool) $instrument,
+                    // Instrument date info (cheque/traite)
+                    'instrument_issue_date'    => $instrumentDates['issue_date'],
+                    'instrument_due_date'      => $instrumentDates['due_date'],
+                    'instrument_clearing_date' => $instrumentDates['clearing_date'],
+                    'instrument_bounced_at'    => $instrumentDates['bounced_at'],
                 ];
             })->values()->toArray();
 
@@ -294,6 +302,40 @@ class SupplierSituationController extends Controller
             ];
 
         return $labels[$status] ?? ucfirst((string) $status);
+    }
+
+    /** Date details for a cheque or traite (issue, due, clearing/payment, bounced). */
+    private function instrumentDates(?string $method, $instrument): array
+    {
+        $empty = [
+            'issue_date'    => null,
+            'due_date'      => null,
+            'clearing_date' => null,
+            'bounced_at'    => null,
+        ];
+
+        if (!$instrument) {
+            return $empty;
+        }
+
+        $fmt = fn ($date) => $date ? (is_string($date) ? $date : $date->format('d/m/Y')) : null;
+
+        if ($method === 'check') {
+            return [
+                'issue_date'    => $fmt($instrument->issue_date),
+                'due_date'      => $fmt($instrument->clearing_date),  // Check uses clearing_date as due date
+                'clearing_date' => $instrument->status === 'cleared' ? $fmt($instrument->clearing_date) : null,
+                'bounced_at'    => $instrument->status === 'bounced' ? $fmt($instrument->updated_at) : null,
+            ];
+        }
+
+        // Traite
+        return [
+            'issue_date'    => $fmt($instrument->issue_date),
+            'due_date'      => $fmt($instrument->due_date),
+            'clearing_date' => $instrument->status === 'paid' ? $fmt($instrument->payment_date) : null,
+            'bounced_at'    => $instrument->status === 'bounced' ? $fmt($instrument->updated_at) : null,
+        ];
     }
 
     public function export(Request $request)

@@ -90,6 +90,36 @@ class SalesOrderPayment extends Model
         return $this->belongsTo(CreditNote::class, 'credit_note_id');
     }
 
+    /**
+     * The check linked to this payment (reverse lookup).
+     */
+    public function check()
+    {
+        return $this->hasOne(Check::class, 'payment_id', 'payment_id');
+    }
+
+    /**
+     * The traite linked to this payment (reverse lookup).
+     */
+    public function traite()
+    {
+        return $this->hasOne(Traite::class, 'payment_id', 'payment_id');
+    }
+
+    /**
+     * Get the instrument (check or traite) associated with this payment.
+     */
+    public function getInstrumentAttribute()
+    {
+        if ($this->payment_method === 'check') {
+            return $this->check;
+        }
+        if ($this->payment_method === 'traite') {
+            return $this->traite;
+        }
+        return null;
+    }
+
     public function getMethodLabelAttribute()
     {
         $labels = [

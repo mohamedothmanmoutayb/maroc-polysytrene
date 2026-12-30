@@ -483,26 +483,10 @@
             </div>
         </div>
     @else
-        <!-- Footer without prices -->
+        <!-- Footer without prices (no client balance shown) -->
         <div class="footer-section">
             <div class="footer-left">
                 <p style="margin: 0;"><strong>Arrêtée le présent bon de livraison</strong></p>
-
-                <!-- Client Balance Section -->
-                <div class="client-balance" style="margin-top: 10px;">
-                    <strong>Solde du client :</strong>
-                    <span class="{{ $balance_class }}">
-                        {{ $balance_formatted }}
-                    </span>
-                    {{-- <span style="margin-left: 10px; font-style: italic;">
-                        (Client {{ $balance_status }})
-                    </span> --}}
-                    @if ($display_advance)
-                        <div style="margin-top: 4px;">
-                            <strong>Avance :</strong> {{ number_format($display_advance, 2, ',', '.') }} DH
-                        </div>
-                    @endif
-                </div>
             </div>
         </div>
     @endif

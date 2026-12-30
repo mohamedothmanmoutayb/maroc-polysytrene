@@ -124,6 +124,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('raw-materials/{id}/details', [RawMaterialController::class, 'getDetails'])->name('raw-materials.details');
     Route::get('raw-materials/{id}/stock', [RawMaterialController::class, 'getStockInfo'])->name('raw-materials.stock');
     Route::post('/checks/store', [RawMaterialPurchaseController::class, 'storeCheck'])->name('purchase-checks.store');
+    Route::post('/traites/store', [RawMaterialPurchaseController::class, 'storeTraite'])->name('purchase-traites.store');
     Route::post('/purchases/update-payment-status', [RawMaterialPurchaseController::class, 'updatePaymentStatus'])->name('purchases.update-payment-status');
     Route::post('/raw-material-purchases/add-payment', [RawMaterialPurchaseController::class, 'addPayment'])->name('raw-material-purchases.add-payment');
     Route::get('/raw-material-purchases/{id}/details', [RawMaterialPurchaseController::class, 'getPurchaseDetails'])->name('raw-material-purchases.details');

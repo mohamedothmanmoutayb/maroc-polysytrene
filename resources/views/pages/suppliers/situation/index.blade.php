@@ -219,6 +219,7 @@
                                                 <th>Date</th>
                                                 <th>N° Doc</th>
                                                 <th>Méthode</th>
+                                                <th>Dates Chèque/Traite</th>
                                                 <th>Achats couverts</th>
                                                 <th class="text-end">Montant Payé</th>
                                                 <th class="text-end">Imputé</th>
@@ -393,72 +394,7 @@
 
                         @include('pages.suppliers.partials.dist-cheque-picker')
 
-                        {{-- Traite section (shown when traite selected) --}}
-                        <div id="dist_traite_section" class="border rounded p-3 bg-light mb-3" style="display:none;">
-                            <h6 class="mb-2"><i class="fas fa-file-invoice me-1"></i>Traite</h6>
-                            <div id="dist_traite_selected_info" class="alert alert-success py-2 mb-2"
-                                style="display:none;">
-                                <i class="fas fa-check-circle me-1"></i>Traite sélectionnée: <strong
-                                    id="dist_traite_selected_label"></strong>
-                                <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                    id="dist_traite_clear_btn">Changer</button>
-                            </div>
-                            <div id="dist_traite_picker">
-                                <ul class="nav nav-tabs mb-2" id="dist_traite_tabs">
-                                    <li class="nav-item">
-                                        <a class="nav-link active" href="#dist_traite_existing_tab"
-                                            data-bs-toggle="tab">Existante</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="#dist_traite_new_tab" data-bs-toggle="tab">Nouvelle</a>
-                                    </li>
-                                </ul>
-                                <div class="tab-content">
-                                    <div class="tab-pane active" id="dist_traite_existing_tab">
-                                        <div class="table-responsive">
-                                            <table class="table table-sm table-bordered mb-0">
-                                                <thead class="table-light">
-                                                    <tr>
-                                                        <th>N° Traite</th>
-                                                        <th>Banque</th>
-                                                        <th>Montant</th>
-                                                        <th>Échéance</th>
-                                                        <th></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="dist_traites_body">
-                                                    <tr>
-                                                        <td colspan="5" class="text-center text-muted">Chargement...
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane" id="dist_traite_new_tab">
-                                        <div class="row">
-                                            <div class="col-md-4 mb-2">
-                                                <label class="form-label form-label-sm">N° Traite</label>
-                                                <input type="text" class="form-control form-control-sm"
-                                                    id="dist_traite_number" name="traite_number"
-                                                    placeholder="Auto si vide">
-                                            </div>
-                                            <div class="col-md-4 mb-2">
-                                                <label class="form-label form-label-sm">Date d'Échéance *</label>
-                                                <input type="date" class="form-control form-control-sm"
-                                                    id="dist_traite_due" name="traite_due_date">
-                                            </div>
-                                            <div class="col-md-4 mb-2">
-                                                <label class="form-label form-label-sm">Banque</label>
-                                                <input type="text" class="form-control form-control-sm"
-                                                    id="dist_traite_bank" name="traite_bank"
-                                                    placeholder="Nom de la banque">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        @include('pages.suppliers.partials.dist-traite-picker')
 
                         <div class="mb-3">
                             <label class="form-label">Notes</label>
@@ -1285,7 +1221,7 @@
             $('#tabPaiementsCount').text(payments.length);
 
             if (payments.length === 0) {
-                tbody.append('<tr><td colspan="9" class="text-center text-muted py-3">Aucun paiement trouvé</td></tr>');
+                tbody.append('<tr><td colspan="10" class="text-center text-muted py-3">Aucun paiement trouvé</td></tr>');
                 return;
             }
 
@@ -1324,6 +1260,27 @@
                                      </div>` + purchasesCell;
                 }
 
+                // Build instrument dates cell for cheque/traite
+                var datesCell = '';
+                if (doc.payment_method === 'check' || doc.payment_method === 'traite') {
+                    var dateLines = [];
+                    if (doc.instrument_issue_date) {
+                        dateLines.push(`<div><i class="fas fa-calendar-alt text-secondary me-1"></i>Émission: ${doc.instrument_issue_date}</div>`);
+                    }
+                    if (doc.instrument_due_date) {
+                        dateLines.push(`<div><i class="fas fa-calendar-check text-primary me-1"></i>Échéance: ${doc.instrument_due_date}</div>`);
+                    }
+                    if (doc.instrument_clearing_date) {
+                        dateLines.push(`<div><i class="fas fa-check-circle text-success me-1"></i>Encaissé: ${doc.instrument_clearing_date}</div>`);
+                    }
+                    if (doc.instrument_bounced_at) {
+                        dateLines.push(`<div><i class="fas fa-ban text-danger me-1"></i>Impayé: ${doc.instrument_bounced_at}</div>`);
+                    }
+                    datesCell = dateLines.length ? `<small>${dateLines.join('')}</small>` : '<span class="text-muted">—</span>';
+                } else {
+                    datesCell = '<span class="text-muted">—</span>';
+                }
+
                 tbody.append(`
                     <tr>
                         <td class="text-center">${i + 1}</td>
@@ -1336,6 +1293,7 @@
                             ${doc.is_rejected
                                 ? `<span class="badge bg-danger mt-1"><i class="fas fa-ban me-1"></i>Impayé</span>` : ''}
                         </td>
+                        <td>${datesCell}</td>
                         <td>${purchasesCell}</td>
                         <td class="text-end fw-bold text-success">
                             ${money(doc.actual_amount)} DH
@@ -1799,21 +1757,8 @@
                     loadDistributeChecks();
                 }
                 if (method === 'traite') {
-                    loadTraitesList('#dist_traites_body', '#dist_traite_existing_tab');
+                    loadDistributeTraites();
                 }
-            });
-
-            $(document).on('click', '.dist-select-traite', function() {
-                $('#dist_traite_id').val($(this).data('id'));
-                $('#dist_traite_selected_label').text($(this).data('label'));
-                $('#dist_traite_selected_info').show();
-                $('#dist_traite_picker').hide();
-            });
-
-            $('#dist_traite_clear_btn').click(function() {
-                $('#dist_traite_id').val('');
-                $('#dist_traite_selected_info').hide();
-                $('#dist_traite_picker').show();
             });
 
             function loadTraitesList(bodySelector, tabSelector) {

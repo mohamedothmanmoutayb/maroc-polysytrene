@@ -650,6 +650,26 @@
             font-size: 1.2rem;
             font-weight: bold;
         }
+
+        /* Remove number input arrows */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            margin: 0 !important;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield !important;
+            appearance: textfield !important;
+        }
+
+        /* Make quantity input wider */
+        .item-quantity {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+        .item-price {
+            min-width: 110px !important;
+        }
     </style>
 @endpush
 

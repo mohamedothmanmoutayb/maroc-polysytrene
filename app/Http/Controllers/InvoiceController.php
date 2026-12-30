@@ -328,7 +328,9 @@ class InvoiceController extends Controller
     {
         $request->validate([
             'invoice_number' => 'required|unique:invoices|max:50',
-            'client_id' => 'required|exists:clients,client_id',
+            'client_id' => 'nullable|exists:clients,client_id',
+            'client_name' => 'nullable|string|max:255',
+            'client_ice' => 'nullable|string|max:50',
             'invoice_date' => 'required|date',
             'items' => 'required|array|min:1',
             'items.*.type' => 'required|in:raw_material,production,decoupage,finale',
@@ -342,6 +344,11 @@ class InvoiceController extends Controller
             'items.*.source_sales.*' => 'numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
         ]);
+
+        // Either client_id or client_name must be provided
+        if (!$request->client_id && !$request->client_name) {
+            return back()->withErrors(['client_id' => 'Veuillez sélectionner ou saisir un client.'])->withInput();
+        }
 
         DB::beginTransaction();
         try {
@@ -377,7 +384,9 @@ class InvoiceController extends Controller
 
             $invoice = Invoice::create([
                 'invoice_number' => $request->invoice_number,
-                'client_id' => $request->client_id,
+                'client_id' => $request->client_id ?: null,
+                'client_name' => $request->client_name,
+                'client_ice' => $request->client_ice,
                 'invoice_date' => $request->invoice_date,
                 'total_amount' => $totalAmount,
                 'discount' => $discount,
